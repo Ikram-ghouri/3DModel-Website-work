@@ -80,13 +80,14 @@ function CameraTracker({ onUpdate }) {
 -----------------------*/
 const camPresets = [
   {
-    pos: { x: -1.602, y: 1.287, z: 1.66140 },
-    target: { x: -7.364, y: 0.212, z: -6.440 },
+    pos: { x: -1.422, y: 1.657, z: 1.61940 },
+    target: { x: -7.264, y: -0.6, z: -4.440 },
+    // fov: 60,
   },
   {
     pos: { x: -2.227, y: 1.277, z: 1.56190 },
-    target: { x: -2.068, y: -0.614, z: -8.257 },
-    fov: 60,
+    target: { x: -2.068, y: 0.1, z: -8.257 },
+    // fov: 60,
   },
   {
     pos: { x: -0.855, y: 2.189, z: -0.07082 },
@@ -123,7 +124,7 @@ function CameraMover({ preset }) {
 export default function App() {
   const [camInfo, setCamInfo] = useState(null);
   const [camPreset, setCamPreset] = useState(0);
-
+  const [lockCam, setLockCam] = useState(true);
   return (
     <div
       style={{
@@ -204,6 +205,7 @@ z: ${camInfo.target.z.toFixed(3)}
           {["Position 1", "Position 2", "Position 3"][camPreset]}
         </div>
       </div>
+      
 
       {/* Square Canvas */}
       <div
@@ -225,18 +227,19 @@ z: ${camInfo.target.z.toFixed(3)}
           }}
         >
           <CameraTracker onUpdate={setCamInfo} />
-          <CameraMover preset={camPreset} />
-
+          {lockCam && <CameraMover preset={camPreset} />}
           <RealSunlight />
           <RoomFillLight />
           <Room />
 
           {/* OrbitControls fully locked */}
           <OrbitControls
-            enablePan={true}
-            enableZoom={true}
-            enableRotate={true}
-          />
+              enablePan={true}
+              enableZoom={true}
+              enableRotate={true}
+              enableDamping={true}
+              dampingFactor={0.15}
+            />
         </Canvas>
       </div>
     </div>

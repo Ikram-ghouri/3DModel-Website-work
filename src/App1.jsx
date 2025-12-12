@@ -1,407 +1,377 @@
-// import "./App.css";
-// import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-// import { Suspense, useRef, useState, useEffect } from "react";
-// import {
-//   OrbitControls,
-//   GizmoHelper,
-//   GizmoViewport,
-//   useHelper,
-//   useTexture,
-// } from "@react-three/drei";
-// import { useControls } from "leva";
-// import {
-//   SpotLightHelper,
-//   DirectionalLightHelper,
-//   CameraHelper,
-//   // Color,
-//   Audio,
-//   AudioListener,
-//   AudioLoader,
-//   CubeTextureLoader,
-// } from "three";
-// import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
-
-// function Sphere({ position = [0, 1, 0], color = "orange", onClick }) {
-//   return (
-//     <mesh position={position} onClick={onClick}>
-//       <sphereGeometry />
-//       <meshStandardMaterial color={color} />
-//     </mesh>
-//   );
-// }
-
-// function AudioSphere() {
-//   const audioHandler = useAudio();
-//   return (
-//     <Sphere position={[0, 1, -2]} color="yellow" onClick={audioHandler} />
-//   );
-// }
-
-// function LightWithHelper() {
-//   const light = useRef();
-//   const { angle, penumbra } = useControls({
-//     angle: { value: 0.5, min: 0, max: 1, step: 0.01 },
-//     penumbra: { value: 0.5, min: 0, max: 1, step: 0.01 },
-//   });
-
-//   useHelper(light, SpotLightHelper, "teal");
-
-//   return (
-//     <spotLight
-//       ref={light}
-//       angle={angle}
-//       penumbra={penumbra}
-//       intensity={2}
-//       position={[2, 5, 1]}
-//       castShadow
-//     />
-//   );
-// }
-
-// function DLightWithHelper() {
-//   const light = useRef();
-//   const shadow = useRef();
-  
-//   useHelper(light, DirectionalLightHelper, "crimson");
-//   useHelper(shadow, CameraHelper);
-
-//   return (
-//     <directionalLight ref={light} position={[-5, 8, 1]} castShadow>
-//       <orthographicCamera attach="shadow-camera" ref={shadow} args={[-2, 3, 8, -5]} />
-//     </directionalLight>
-//   );
-// }
-
-// // ------------------
-// // ANIMATED BOX
-// // ------------------
-// function AnimatedBox() {
-//   const boxRef = useRef();
-//   const texture = useTexture('/texture.jpg');
-//   const { color, speed } = useControls({
-//     color: "#00bfff",
-//     speed: { value: 0.005, min: 0, max: 0.2, step: 0.001 },
-//   });
-//   const [wireframe, setWireframe] = useState(false);
-
-//   const handleClick = () => {
-//     setWireframe(!wireframe);
-//     if (boxRef.current) boxRef.current.material.wireframe = !wireframe;
-//   };
-
-//   useFrame(() => {
-//     if (boxRef.current) {
-//       boxRef.current.rotation.x += speed;
-//       boxRef.current.rotation.y += speed;
-//       boxRef.current.rotation.z += speed;
-//     }
-//   });
-
-//   return (
-//     <mesh ref={boxRef} position={[5, 5, 8]} castShadow onClick={handleClick}>
-//       <boxGeometry args={[2, 2, 2]} />
-//       <meshStandardMaterial map={texture} color={color} wireframe={wireframe} />
-//     </mesh>
-//   );
-// }
-
-// function Box({ position = [0, 5, -4], color = "lime" }) {
-//   return (
-//     <mesh position={position}>
-//       <boxGeometry />
-//       <meshStandardMaterial color={color} />
-//     </mesh>
-//   );
-// }
-
-// function UpdateSceneBackground() {
-//   const { scene } = useThree();
-  
-//   const { background } = useLoader(CubeTextureLoader, [[
-//     '/texture.jpg',
-//     '/texture2.jpg',
-//     '/texture3.jpg',
-//     '/texture4.jpg',
-//     '/texture5.jpg',
-//     '/texture6.jpg',
-//   ]]);
-//   scene.background = background;
-//   return null;
-// }
-
-// function Model() {
-//   const modelRef = useRef();
-//   const { camera } = useThree();
-//   const [gltf, setGltf] = useState(null);
-//   const [error, setError] = useState(null);
-  
-
-//   useEffect(() => {
-//     const loader = new GLTFLoader();
-//     loader.load(
-//       "/Kitchen.glb",
-//       (loadedGltf) => {
-//         // Traverse the scene to fix any NaN values in geometry positions
-//         loadedGltf.scene.traverse((child) => {
-//           if (child.isMesh && child.geometry && child.geometry.attributes.position) {
-//             const positions = child.geometry.attributes.position.array;
-//             let hasNaN = false;
-//             for (let i = 0; i < positions.length; i++) {
-//               if (isNaN(positions[i])) {
-//                 positions[i] = 0;
-//                 hasNaN = true;
-//               }
-//             }
-
-//             if (hasNaN) {
-//               child.geometry.attributes.position.needsUpdate = true;
-//               // console.warn("Fixed NaN values in geometry positions for mesh:", child.name);
-//             }
-//             child.geometry.computeBoundingSphere();
-//           }
-
-//         });
-//         setGltf(loadedGltf);
-//       },
-//       undefined,
-//       (err) => {
-//         console.error("GLTF loading error:", err);
-//         setError(err);
-//       }
-//     );
-//   }, []);
-
-//   // useFrame(() => {
-//   //   if (modelRef.current) {
-//       // modelRef.current.rotation.x += 0.01;
-//       // modelRef.current.rotation.y += 0.005;
-//       // modelRef.current.rotation.z += 0.005;      
-//   //   }
-//   // });
-
-//   if (error || !gltf) return null;
-
-//   return (
-//     <group ref={modelRef} position={[0, 0, 0]} rotation={[1.58, 0, 0]}>
-//       {/* Offset the model upward or forward to compensate for its pivot */}
-//       <primitive object={gltf.scene} position={[0, 0, 0]} scale={1} />
-//     </group>
-//   );
-// }
-// function useAudio() {
-//   const { camera } = useThree();
-//   const [sound, setSound] = useState(null);
-//   const [isPlaying, setIsPlaying] = useState(false);
-
-//   // Use useLoader for AudioLoader
-//   const buffer = useLoader(AudioLoader, '/upbeat-music.mp3');
-
-//   // useEffect(() => {
-//   //   if (buffer && camera) {
-//   //     const listener = new AudioListener();
-//   //     camera.add(listener);
-//   //     const audio = new Audio(listener);
-//   //     audio.setBuffer(buffer);
-//   //     audio.setLoop(false);
-//   //     audio.setVolume(0.5);
-//   //     setSound(audio);
-
-//   //     return () => {
-//   //       camera.remove(listener);
-//   //     };
-//   //   }
-//   // }, [buffer, camera]);
-
-//   const handleClick = () => {
-//     console.log('Audio click triggered', sound, isPlaying);
-//     if (sound) {
-//       if (isPlaying) {
-//         console.log('Stopping audio');
-//         sound.stop(); // Stop completely
-//         setIsPlaying(false);
-//       } else {
-//         console.log('Playing audio');
-//         try {
-//           sound.play();
-//           setIsPlaying(true);
-
-//           // Stop after 10 seconds
-//           setTimeout(() => {
-//             console.log('Auto-stopping audio after 10 seconds');
-//             sound.stop();
-//             setIsPlaying(false);
-//           }, 10000);
-//         } catch (error) {
-//           console.error('Audio play failed:', error);
-//         }
-//       }
-//     } else {
-//       console.log('Sound not loaded yet');
-//     }
-//   };
-
-//   return handleClick;
-// }
-// function App() {
-//   return (
-//     <div id="canvas-container" style={{ width: "100vw", height: "100vh" }}>
-//       <Canvas  >
-//         {/* <GizmoHelper alignment="bottom-right" margin={[80, 80]}>
-//           <GizmoViewport />
-//         </GizmoHelper> */}
-//           {/* <CameraHelper /> */}
-//         <gridHelper args={[20, 20, 0xff22aa, 0x55ccff]} />
-//         {/* <axesHelper args={[10]} /> */}
-//         <OrbitControls target={[-5, 2, -2]} />
-//         {/* <AnimatedBox /> */}
-//         <DLightWithHelper  />
-
-//           <UpdateSceneBackground />
-
-//         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-//           <planeGeometry args={[20, 20]} />
-//           <meshStandardMaterial color="#f3f3f3" />
-          
-//          <Model />
-
-//         </mesh>
-//         {/* <Suspense fallback={null}>
-//           <Sphere position={[0, 3, 2]} color="orange"  />
-//           <AudioSphere />
-//           <Box position={[0, 2, -4]} color="lime" />
-
-//           <UpdateSceneBackground />
-//         </Suspense> */}
-//       </Canvas>
-//     </div>
-//   );
-// }
-
-// export default App;
-
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, useHelper } from "@react-three/drei";
-import { useRef } from "react";
-import { DirectionalLightHelper, CameraHelper, SpotLightHelper } from "three";
-import { useControls } from "leva";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls, Sky } from "@react-three/drei";
+import { useState } from "react";
 import Room from "./components/Room.jsx";
+import * as THREE from "three";
+import "./App.css";
 
-function LightWithHelper() {
-  const light = useRef();
-  const { angle, penumbra, intensity, distance } = useControls("SpotLight", {
-    angle: { value: 0.4, min: 0, max: 1, step: 0.01 },
-    penumbra: { value: 0.3, min: 0, max: 1, step: 0.01 },
-    intensity: { value: 10, min: 0, max: 10, step: 0.1 },
-    distance: { value: 10, min: 1, max: 50, step: 1 },
-  });
-
-  useHelper(light, SpotLightHelper);
-
+/* ----------------------
+   SUN LIGHT
+-----------------------*/
+function RealSunlight() {
   return (
-    <spotLight
-      ref={light}
-      color="white"
-      angle={angle}
-      penumbra={penumbra}
-      intensity={intensity}
-      distance={distance}
-      position={[6, 4, 2]}
-      target-position={[0, 2, 0]}
-      castShadow
-      shadow-mapSize-width={1024}
-      shadow-mapSize-height={1024}
+    <>
+      <Sky
+        distance={450000}
+        sunPosition={[5, 15, -10]}
+        inclination={0.49}
+        azimuth={0.25}
+        turbidity={10}
+        rayleigh={3}
+      />
+      <directionalLight
+        color={"#ffffff"}
+        intensity={2.5}
+        position={[5, 15, -10]}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-far={80}
+        shadow-camera-left={-20}
+        shadow-camera-right={20}
+        shadow-camera-top={20}
+        shadow-camera-bottom={-20}
+        shadow-bias={-0.0003}
+        shadow-radius={5}
+      />
+    </>
+  );
+}
+
+/* ----------------------
+   NIGHT LIGHT
+-----------------------*/
+function NightLight() {
+  return (
+    <>
+      <ambientLight intensity={0.10} color="#1a1a2e" />
+      <pointLight position={[0, 2.5, 0]} intensity={5} color="#ffe4b5" distance={8} />
+      <pointLight position={[-2, 2, -2]} intensity={2} color="#ffd700" distance={5} />
+    </>
+  );
+}
+
+/* ----------------------
+   FILL LIGHT
+-----------------------*/
+function RoomFillLight() {
+  return (
+    <pointLight
+      position={[0, 2, 0]}
+      intensity={10}
+      distance={10}
+      color={"#fff2cc"}
     />
   );
 }
 
-function DLightWithHelper() {
-  const light = useRef();
-  const shadow = useRef();
-  useHelper(light, DirectionalLightHelper, "crimson");
-  useHelper(shadow, CameraHelper);
+/* ----------------------
+   CAMERA DEBUG TRACKER
+-----------------------*/
+function CameraTracker({ onUpdate }) {
+  const { camera } = useThree();
 
-  return (
-    <directionalLight ref={light} position={[-5, 8, 1]} castShadow>
-      <orthographicCamera
-        attach="shadow-camera"
-        ref={shadow}
-        args={[-2, 3, 8, -5]}
-      />
-    </directionalLight>
-  );
+  useFrame(() => {
+    const pos = camera.position.clone();
+    const dir = camera.getWorldDirection(new THREE.Vector3());
+    const target = pos.clone().add(dir.multiplyScalar(10));
+
+    onUpdate({
+      position: { x: pos.x, y: pos.y, z: pos.z },
+      direction: { x: dir.x, y: dir.y, z: dir.z },
+      target: { x: target.x, y: target.y, z: target.z },
+    });
+  });
+
+  return null;
 }
 
+/* ----------------------
+   CAMERA PRESETS
+-----------------------*/
+const camPresets = [
+  {
+    pos: { x: -1.322, y: 1.677, z: 1.60440 },
+    target: { x: -7.264, y: -0.2, z: -4.940 },
+    fov: 70
+  },
+  {
+    pos: { x: -2.177, y: 1.297, z: 1.5190 },
+    target: { x: -2.578, y: 1.6, z: -15.257 },
+    fov: 68,
+  },
+  {
+    pos: { x: -0.855, y: 2.209, z: -0.18082 },
+    target: { x: -9.203, y: -3.131, z: 1.944 },
+    fov:67,
+  },
+];
+
+/* ----------------------
+   CAMERA MOVER
+-----------------------*/
+
+function CameraMover({ preset }) {
+  const { camera, controls } = useThree();
+
+  // Yeh vectors har frame me reuse honge
+  const targetPos = new THREE.Vector3();
+  const targetLook = new THREE.Vector3();
+
+  useFrame(() => {
+    const { pos, target, fov } = camPresets[preset];
+
+    // Target vector set karna
+    targetPos.set(pos.x, pos.y, pos.z);
+    targetLook.set(target.x, target.y, target.z);
+
+    // --- CAMERA POSITION SMOOTH LERP ---
+    camera.position.lerp(targetPos, 0.10); // smooth speed adjust kar sakte ho
+
+    // --- CAMERA LOOK DIRECTION SMOOTH ---
+    controls.target.lerp(targetLook, 0.05);
+    controls.update();
+
+    // --- CAMERA FOV SMOOTH ---
+    camera.fov = THREE.MathUtils.lerp(camera.fov, fov, 0.05);
+    camera.updateProjectionMatrix();
+  });
+
+  return null;
+}
+
+
+/* -------------------------------------------------
+                APP COMPONENT
+--------------------------------------------------*/
 export default function App() {
+  const [camInfo, setCamInfo] = useState(null);
+  const [camPreset, setCamPreset] = useState(0);
+  const [lockCam, setLockCam] = useState(true);
+
+  // Configuration States
+  const [cameraView, setCameraView] = useState("topDown");
+  const [sinkType, setSinkType] = useState("DBDW6625");
+  const [sinkColor, setSinkColor] = useState("Stainless Steel");
+  const [counterTopColor, setCounterTopColor] = useState("White Marble");
+  const [cabinetColor, setCabinetColor] = useState("Dark Gray");
+
+  // Scene Options States
+  const [showWindow, setShowWindow] = useState(false);
+  const [lighting, setLighting] = useState("day");
+
   return (
-    <div id="canvas-container" style={{ width: "100vw", height: "100vh" }}>
-      <Canvas
-        shadows
-        camera={{
-          position: [0, 2, 0.5], // camera inside room
-          fov: 75,
-          near: 0.2,
-          far: 1000,
-        }}
-      >
-        <ambientLight intensity={0.4} />
-        <DLightWithHelper />
-        <LightWithHelper />
-        <Room />
-        <OrbitControls />
-      </Canvas>
+    <div className="configurator-container">
+      {/* Header */}
+      <header className="configurator-header">
+        <div className="header-content">
+          <div className="header-logo">
+            <svg width="24" height="24" fill="none" viewBox="0 0 48 48">
+              <path
+                d="M24 4C25.7818 14.2173 33.7827 22.2182 44 24C33.7827 25.7818 25.7818 33.7827 24 44C22.2182 33.7827 14.2173 25.7818 4 24C14.2173 22.2182 22.2182 14.2173 24 4Z"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          <h1 className="header-title">3D Kitchen Configurator</h1>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="configurator-main">
+        {/* 3D Viewport - 600x600 Square */}
+        <div className="viewport-container">
+          <div className="canvas-wrapper">
+            <Canvas
+              shadows
+              camera={{
+                position: [
+                  camPresets[0].pos.x,
+                  camPresets[0].pos.y,
+                  camPresets[0].pos.z,
+                ],//x: -1.322, y: 1.677, z: 1.60440
+                fov: 60,
+                near: 0.2,
+                far: 1000,
+              }}
+            >
+              <CameraTracker onUpdate={setCamInfo} />
+              {lockCam && <CameraMover preset={camPreset} />}
+              {lighting === "day" ? (
+                <>
+                  <RealSunlight />
+                  <RoomFillLight />
+                </>
+              ) : (
+                <NightLight />
+              )}
+              <Room />
+              <OrbitControls
+                enablePan={false}
+                enableZoom={false}
+                enableRotate={false}
+                makeDefault
+                enableDamping={true}
+                dampingFactor={0.15}
+              />
+            </Canvas>
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <aside className="configurator-sidebar">
+          <div className="sidebar-content">
+            {/* Configuration Section */}
+            <div>
+              <p className="section-title">Configuration</p>
+              <p className="section-subtitle">Customize your kitchen design.</p>
+
+              {/* Camera View Toggle */}
+              <div className="toggle-container">
+                <label className="form-label">Camera View</label>
+                
+                <div className="toggle-group">
+                  <button
+                    className={`toggle-btn ${cameraView === "position1" ? "active" : ""}`}
+                    onClick={() => {
+                      setCameraView("position1");
+                      setCamPreset(0);
+                    }}
+                  >
+                    Camera1
+                  </button>
+                  <button
+                    className={`toggle-btn ${cameraView === "position2" ? "active" : ""}`}
+                    onClick={() => {
+                      setCameraView("position2");
+                      setCamPreset(1);
+                    }}
+                  >
+                      Camera2
+                  </button>
+                  <button
+                    className={`toggle-btn ${cameraView === "position3" ? "active" : ""}`}
+                    onClick={() => {
+                      setCameraView("position3");
+                      setCamPreset(2);
+                    }}
+                  >
+                    Camera3
+                  </button>
+                </div>
+              </div>
+
+              {/* Sink Type */}
+              <div className="form-group">
+                <label className="form-label">Sink Type</label>
+                <select
+                  className="form-select"
+                  value={sinkType}
+                  onChange={(e) => setSinkType(e.target.value)}
+                >
+                  <optgroup label="DOUBLE BASIN DRAINBOARD SINK">
+                    <option value="DBDW6625">DBDW6625</option>
+                  </optgroup>
+                  <optgroup label="SINGLE BASIN DRAINBOARD SINK">
+                    <option value="SBDW5424">SBDW5424</option>
+                    <option value="SBW4224-L">SBW4224-L</option>
+                    <option value="SBDW4220">SBDW4220</option>
+                  </optgroup>
+                  <optgroup label="DOUBLE BASIN SINK">
+                    <option value="DBR5124">DBR5124</option>
+                    <option value="DBA5124">DBA5124</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              {/* Sink Color */}
+              <div className="form-group">
+                <label className="form-label">Sink Color</label>
+                <select
+                  className="form-select"
+                  value={sinkColor}
+                  onChange={(e) => setSinkColor(e.target.value)}
+                >
+                  <option>Stainless Steel</option>
+                  <option>Black Matte</option>
+                  <option>White</option>
+                </select>
+              </div>
+
+              {/* Counter Top Color */}
+              <div className="form-group">
+                <label className="form-label">Counter Top Color</label>
+                <select
+                  className="form-select"
+                  value={counterTopColor}
+                  onChange={(e) => setCounterTopColor(e.target.value)}
+                >
+                  <option>White Marble</option>
+                  <option>Black Granite</option>
+                  <option>Beige Quartz</option>
+                </select>
+              </div>
+
+              {/* Cabinet Color */}
+              <div className="form-group">
+                <label className="form-label">Cabinet Color</label>
+                <select
+                  className="form-select"
+                  value={cabinetColor}
+                  onChange={(e) => setCabinetColor(e.target.value)}
+                >
+                  <option>White</option>
+                  <option>Light Gray</option>
+                  <option>Dark Gray</option>
+                  <option>Blue</option>
+                  <option>Yellow</option>
+                  <option>Green</option>
+                </select>
+              </div>
+            </div>
+
+            <hr className="section-divider" />
+
+            {/* Scene Options Section */}
+            <div>
+              <p className="section-title">Scene Options</p>
+              <p className="section-subtitle">Adjust visibility and lighting.</p>
+
+              {/* Show Window Toggle */}
+              <div className="toggle-container">
+                <label className="form-label">Show Window</label>
+                <button
+                  className={`switch-btn ${showWindow ? "active" : ""}`}
+                  onClick={() => setShowWindow(!showWindow)}
+                  role="switch"
+                  aria-checked={showWindow}
+                >
+                  <span className="switch-knob" />
+                </button>
+              </div>
+
+              {/* Lighting Toggle */}
+              <div className="toggle-container">
+                <label className="form-label">Lighting</label>
+                <div className="toggle-group">
+                  <button
+                    className={`toggle-btn2 ${lighting === "day" ? "active" : ""}`}
+                    onClick={() => setLighting("day")}
+                  >
+                    ☀️ Day
+                  </button>
+                  <button
+                    className={`toggle-btn2 ${lighting === "night" ? "active" : ""}`}
+                    onClick={() => setLighting("night")}
+                  >
+                    🌙 Night
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
     </div>
   );
 }
-
-
-      {/* === Custom Camera Sliders === */}
-      {/* <div
-        style={{
-          position: "absolute",
-          top: "20px",
-          left: "20px",
-          background: "rgba(20, 20, 20, 0.8)",
-          padding: "15px",
-          borderRadius: "10px",
-          color: "white",
-          fontFamily: "sans-serif",
-          width: "200px",
-          zIndex: 1000,
-          boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-        }}
-      >
-        <h3 style={{ fontSize: "14px", marginBottom: "8px" }}>
-          Camera Controls
-        </h3>
-
-        <label style={{ fontSize: "12px" }}>Move X Axis</label>
-        <input
-          type="range"
-          min="-2"
-          max="2"
-          step="0.05"
-          value={camX}
-          onChange={(e) => setCamX(parseFloat(e.target.value))}
-          style={{
-            width: "100%",
-            accentColor: "#f0a500",
-            cursor: "pointer",
-            marginBottom: "10px",
-          }}
-        />
-
-        <label style={{ fontSize: "12px" }}>Move Y Axis</label>
-        <input
-          type="range"
-          min="1"
-          max="3"
-          step="0.05"
-          value={camY}
-          onChange={(e) => setCamY(parseFloat(e.target.value))}
-          style={{
-            width: "100%",
-            accentColor: "#f0a500",
-            cursor: "pointer",
-          }}
-        />
-      </div> */}
